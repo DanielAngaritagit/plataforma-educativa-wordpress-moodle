@@ -21,7 +21,8 @@
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: #d9dee5; font-family: Inter, system-ui, sans-serif; color: var(--texto);
-         display: grid; place-items: center; min-height: 100vh; padding: 2vw; }
+         display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem;
+         min-height: 100vh; padding: 2vw; }
   .hoja {
     width: min(96vw, 297mm); aspect-ratio: 297 / 210; container-type: inline-size;
     background: var(--papel); position: relative; box-shadow: 0 12px 40px rgba(0,0,0,.18);
@@ -45,7 +46,8 @@
   .qr { position: absolute; right: 5.5cqw; bottom: 4.2cqw; width: 11cqw; text-align: center; font-size: .75cqw; color: var(--suave); }
   .qr svg { width: 100%; height: auto; display: block; background: #fff; padding: .5cqw; border-radius: .4cqw; }
   .qr code { font-size: .95cqw; color: var(--texto); font-weight: 700; letter-spacing: .05em; }
-  .acciones { position: fixed; top: 1rem; right: 1rem; display: flex; gap: .5rem; }
+  /* Encima de la hoja, alineado a su borde derecho, sin taparla */
+  .acciones { width: min(96vw, 297mm); display: flex; justify-content: flex-end; gap: .5rem; }
   .acciones button { font: 600 .9rem Inter, sans-serif; padding: .6rem 1rem; border-radius: .5rem; border: 0; cursor: pointer;
                      background: var(--primario); color: #fff; }
   .acciones button:hover { filter: brightness(1.12); }
