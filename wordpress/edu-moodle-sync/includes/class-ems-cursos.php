@@ -11,6 +11,7 @@ final class EMS_Cursos
 
     private const META = [
         '_ems_moodle_course_id' => ['ID del curso en Moodle', 'number'],
+        '_ems_moodle_shortname' => ['…o su nombre corto en Moodle (se usa si no hay ID)', 'text'],
         '_ems_precio_cop'       => ['Precio (COP, IVA incluido; 0 = gratuito)', 'number'],
         '_ems_horas'            => ['Intensidad horaria (horas; educación informal < 160 h)', 'number'],
         '_ems_dias_acceso'      => ['Días de acceso al aula (0 = sin límite)', 'number'],
@@ -84,6 +85,7 @@ final class EMS_Cursos
             'id'        => $postId,
             'titulo'    => get_the_title($p),
             'moodle_id' => (int) get_post_meta($postId, '_ems_moodle_course_id', true),
+            'moodle_corto' => (string) get_post_meta($postId, '_ems_moodle_shortname', true),
             'precio'    => (int) get_post_meta($postId, '_ems_precio_cop', true),
             'horas'     => (int) get_post_meta($postId, '_ems_horas', true),
             'modalidad' => (string) get_post_meta($postId, '_ems_modalidad', true) ?: 'Virtual',
@@ -91,6 +93,34 @@ final class EMS_Cursos
             'docente'   => (string) get_post_meta($postId, '_ems_docente', true),
             'url'       => get_permalink($p),
         ];
+    }
+
+    /** ¿El curso está enlazado con Moodle (por ID o por nombre corto)? */
+    public static function enlazado(?array $c): bool
+    {
+        return $c !== null && ($c['moodle_id'] > 0 || $c['moodle_corto'] !== '');
+    }
+
+    /**
+     * ID del curso en Moodle. Si sólo hay nombre corto, lo consulta a Moodle y lo guarda en el curso
+     * (permite crear el curso en WordPress antes de que Moodle termine de instalarse).
+     */
+    public static function resolverMoodleId(int $postId): int
+    {
+        $id = (int) get_post_meta($postId, '_ems_moodle_course_id', true);
+        if ($id > 0) {
+            return $id;
+        }
+        $corto = (string) get_post_meta($postId, '_ems_moodle_shortname', true);
+        if ($corto === '') {
+            throw new RuntimeException('El curso no tiene ID ni nombre corto de Moodle.');
+        }
+        $curso = (new EMS_Moodle_Client())->buscarCursoPorCorto($corto);
+        if (!$curso) {
+            throw new RuntimeException("No existe en Moodle un curso con nombre corto {$corto}.");
+        }
+        update_post_meta($postId, '_ems_moodle_course_id', (string) $curso['id']);
+        return (int) $curso['id'];
     }
 
     public static function cop(int $v): string

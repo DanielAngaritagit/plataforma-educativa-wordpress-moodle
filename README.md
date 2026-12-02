@@ -26,6 +26,15 @@ plataforma-edu-co/
     └── vista-previa/certificado.html     la misma constancia en HTML/CSS para revisar el diseño o imprimir
 ```
 
+## Demo en vivo en Render (gratis)
+
+`render.yaml` + `deploy/` levantan **Moodle** (con Neon) y **WordPress** (con TiDB Cloud) en Render, instalados y
+conectados solos, en modo demostración: pago simulado y contraseña del aula en pantalla.
+Paso a paso en [docs/DESPLIEGUE_RENDER.md](docs/DESPLIEGUE_RENDER.md).
+
+El tema de WordPress está en `wordpress/tema-andina/`: la landing convertida en tema, con el catálogo y el formulario reales
+del plugin.
+
 ## Instalación rápida
 
 1. **WordPress**: copiar `wordpress/edu-moodle-sync` a `wp-content/plugins/`, activarlo y definir los secretos en `wp-config.php`:

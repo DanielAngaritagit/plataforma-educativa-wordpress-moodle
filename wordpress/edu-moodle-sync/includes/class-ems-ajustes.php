@@ -61,4 +61,14 @@ final class EMS_Ajustes
     {
         return str_starts_with((string) self::get('wompi_public_key'), 'pub_test_');
     }
+
+    /**
+     * Modo demostración (define('EMS_MODO_DEMO', true) o variable de entorno EMS_MODO_DEMO=1):
+     * el pago se simula con un botón y la contraseña del aula se muestra en pantalla en vez de enviarse
+     * por correo. Pensado para portafolios y pruebas; NUNCA en un sitio con estudiantes reales.
+     */
+    public static function modoDemo(): bool
+    {
+        return defined('EMS_MODO_DEMO') && EMS_MODO_DEMO;
+    }
 }

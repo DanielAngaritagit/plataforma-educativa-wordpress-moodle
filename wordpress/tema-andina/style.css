@@ -1,0 +1,18 @@
+/*
+Theme Name: Andina Demo (EDU)
+Description: Tema de la landing de captación para la integración WordPress + Moodle. Usa los estilos de landing/css/landing.css (copiados a assets/ al construir la imagen) y los shortcodes del plugin EDU Moodle Sync.
+Version: 1.0.0
+Requires at least: 6.4
+Requires PHP: 8.1
+Text Domain: andina-demo
+*/
+
+/* Ajustes propios de WordPress sobre la landing */
+.contenido-pagina { padding: clamp(2.5rem, 6vw, 4rem) 0; }
+.contenido-pagina h1 { font-size: clamp(1.8rem, 1.3rem + 2vw, 2.6rem); }
+.contenido-pagina .entrada { max-width: 48rem; }
+.ficha-curso { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(1.5rem, 4vw, 3rem); align-items: start; }
+.ficha-curso .meta { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; padding: 0; margin: 1rem 0; }
+.ficha-curso .meta li { background: var(--azul-50); color: var(--azul); border-radius: 999px; padding: .25rem .8rem; font-weight: 600; font-size: .88rem; }
+.ems-catalogo .ems-card { border-radius: var(--radio); }
+@media (max-width: 960px) { .ficha-curso { grid-template-columns: 1fr; } }

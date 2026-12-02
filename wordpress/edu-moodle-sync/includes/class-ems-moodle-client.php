@@ -77,16 +77,17 @@ final class EMS_Moodle_Client
     }
 
     /**
-     * Crea el usuario con contraseña generada por Moodle (createpassword=1: Moodle envía el correo
-     * de bienvenida con la clave). Así la contraseña nunca pasa por WordPress.
+     * Crea el usuario. Por defecto con contraseña generada por Moodle (createpassword=1: Moodle envía
+     * el correo de bienvenida con la clave), así la contraseña nunca pasa por WordPress.
+     * Sólo en modo demostración se pasa $u['password'] para mostrarla en pantalla (no hay correo).
      *
      * @return int id del usuario en Moodle
      */
     public function crearUsuario(array $u): int
     {
-        $r = $this->llamar('core_user_create_users', ['users' => [[
+        $clave = !empty($u['password']) ? ['password' => $u['password']] : ['createpassword' => 1];
+        $r = $this->llamar('core_user_create_users', ['users' => [$clave + [
             'username'       => strtolower($u['email']),
-            'createpassword' => 1,
             'auth'           => 'manual',
             'firstname'      => $u['nombres'],
             'lastname'       => $u['apellidos'],
@@ -115,6 +116,13 @@ final class EMS_Moodle_Client
     public function obtenerCurso(int $courseId): ?array
     {
         $r = $this->llamar('core_course_get_courses_by_field', ['field' => 'id', 'value' => $courseId]);
+        return $r['courses'][0] ?? null;
+    }
+
+    /** Busca un curso por su nombre corto (p. ej. ANALITICA-01). */
+    public function buscarCursoPorCorto(string $corto): ?array
+    {
+        $r = $this->llamar('core_course_get_courses_by_field', ['field' => 'shortname', 'value' => $corto]);
         return $r['courses'][0] ?? null;
     }
 }

@@ -1,0 +1,72 @@
+# Blueprint de Render: New → Blueprint → este repositorio. Crea los dos servicios y el secreto compartido.
+# Guía completa: docs/DESPLIEGUE_RENDER.md
+
+envVarGroups:
+  - name: plataforma-edu-compartido
+    envVars:
+      - key: EMS_SECRETO_WS        # WordPress y Moodle derivan de aquí el mismo token del servicio web
+        generateValue: true
+
+services:
+  # ------------------------------------------------------------ Aula virtual (Moodle + Neon)
+  - type: web
+    name: aula-moodle
+    runtime: docker
+    plan: free
+    region: virginia
+    dockerfilePath: ./deploy/moodle/Dockerfile
+    dockerContext: .
+    healthCheckPath: /salud.txt
+    envVars:
+      - fromGroup: plataforma-edu-compartido
+      - key: MOODLE_DATABASE_URL     # cadena de conexión de Neon (proyecto aparte, región N. Virginia)
+        sync: false
+      - key: MOODLE_ADMIN_PASSWORD   # ≥ 8 caracteres con mayúscula, minúscula, número y símbolo
+        sync: false
+      - key: MOODLE_ADMIN_EMAIL
+        sync: false
+
+  # ------------------------------------------------------------ Sitio WordPress (TiDB Cloud)
+  - type: web
+    name: sitio-wordpress
+    runtime: docker
+    plan: free
+    region: virginia
+    dockerfilePath: ./deploy/wordpress/Dockerfile
+    dockerContext: .
+    healthCheckPath: /wp-includes/images/blank.gif
+    envVars:
+      - fromGroup: plataforma-edu-compartido
+      - key: EMS_MOODLE_URL          # URL pública del aula, p. ej. https://aula-moodle.onrender.com
+        sync: false
+      - key: EMS_MODO_DEMO           # 1 = pago simulado y contraseña del aula en pantalla
+        value: "1"
+      - key: WORDPRESS_DB_HOST       # host:4000 de TiDB Cloud
+        sync: false
+      - key: WORDPRESS_DB_USER
+        sync: false
+      - key: WORDPRESS_DB_PASSWORD
+        sync: false
+      - key: WORDPRESS_DB_NAME
+        value: wordpress
+      - key: WP_ADMIN_PASSWORD
+        sync: false
+      - key: WP_ADMIN_EMAIL
+        sync: false
+      # Claves de las cookies de WordPress: fijas para que las sesiones sobrevivan a los reinicios
+      - key: WORDPRESS_AUTH_KEY
+        generateValue: true
+      - key: WORDPRESS_SECURE_AUTH_KEY
+        generateValue: true
+      - key: WORDPRESS_LOGGED_IN_KEY
+        generateValue: true
+      - key: WORDPRESS_NONCE_KEY
+        generateValue: true
+      - key: WORDPRESS_AUTH_SALT
+        generateValue: true
+      - key: WORDPRESS_SECURE_AUTH_SALT
+        generateValue: true
+      - key: WORDPRESS_LOGGED_IN_SALT
+        generateValue: true
+      - key: WORDPRESS_NONCE_SALT
+        generateValue: true

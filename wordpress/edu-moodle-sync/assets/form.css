@@ -58,3 +58,14 @@
 .ems-meta { list-style: none; padding: 0; margin: auto 0 .5rem; display: flex; flex-wrap: wrap; gap: .4rem; }
 .ems-meta li { background: var(--ems-fondo); border-radius: 999px; padding: .2rem .7rem; font-size: .82rem; }
 @media (prefers-reduced-motion: reduce) { .ems-card, .ems-btn { transition: none; } }
+
+/* Modo demostración: pago simulado y credenciales del aula */
+.ems-pago-demo { display: grid; gap: .75rem; margin-top: 1rem; }
+.ems-btn-sec { background: #fff; color: var(--ems-error); border: 2px solid currentColor; }
+.ems-btn-sec:hover { color: var(--ems-error); background: #fdf3f2; filter: none; }
+.ems-credenciales { border: 2px solid var(--ems-primario); border-radius: .85rem; padding: 1.1rem 1.25rem; margin-bottom: 1.25rem; background: #f4f9fc; }
+.ems-credenciales h3 { margin: 0 0 .75rem; font-size: 1.1rem; color: var(--ems-primario); }
+.ems-credenciales p { margin: 0 0 .5rem; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.ems-credenciales p > span { min-width: 6.5rem; font-weight: 600; color: var(--ems-suave); }
+.ems-credenciales code { font-size: 1rem; padding: .2rem .55rem; border-radius: .4rem; background: #fff; border: 1px solid var(--ems-borde); overflow-wrap: anywhere; }
+.ems-credenciales .ems-btn { margin: .5rem 0; }

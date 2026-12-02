@@ -20,6 +20,8 @@ final class EMS_Formulario
         add_shortcode('edu_matricula', [self::class, 'render']);
         add_action('admin_post_nopriv_ems_matricula', [self::class, 'procesar']);
         add_action('admin_post_ems_matricula', [self::class, 'procesar']);
+        add_action('admin_post_nopriv_ems_pago_demo', [self::class, 'procesarPagoDemo']);
+        add_action('admin_post_ems_pago_demo', [self::class, 'procesarPagoDemo']);
         add_action('wp_enqueue_scripts', static function () {
             wp_register_style('ems-form', EMS_URL . 'assets/form.css', [], EMS_VERSION);
             wp_register_script('ems-form', EMS_URL . 'assets/form.js', [], EMS_VERSION, ['strategy' => 'defer']);
@@ -30,11 +32,19 @@ final class EMS_Formulario
     {
         $a = shortcode_atts(['curso' => 0], $atts);
         $curso = EMS_Cursos::datos((int) ($a['curso'] ?: get_the_ID()));
-        if (!$curso || !$curso['moodle_id']) {
-            return current_user_can('edit_posts') ? '<p><strong>[edu_matricula]</strong>: curso no válido o sin ID de Moodle.</p>' : '';
+        if (!EMS_Cursos::enlazado($curso)) {
+            return current_user_can('edit_posts') ? '<p><strong>[edu_matricula]</strong>: curso no válido o sin curso de Moodle enlazado.</p>' : '';
         }
         wp_enqueue_style('ems-form');
         wp_enqueue_script('ems-form');
+
+        // Modo demostración: pantalla de pago simulado en lugar de la pasarela
+        if (EMS_Ajustes::modoDemo() && !empty($_GET['ems_pago_demo'])) {
+            $m = EMS_Matriculas::porReferencia(sanitize_text_field(wp_unslash($_GET['ems_pago_demo'])));
+            if ($m && $m['estado'] === 'pendiente_pago') {
+                return self::pagoDemo($m, $curso);
+            }
+        }
 
         // Resultado de vuelta desde la pasarela
         $aviso = '';
@@ -133,7 +143,9 @@ final class EMS_Formulario
                 <button type="submit" class="ems-btn ems-btn-lg">
                     <?php echo $curso['precio'] ? 'Continuar al pago seguro' : 'Confirmar matrícula'; ?>
                 </button>
-                <?php if ($curso['precio']) : ?>
+                <?php if ($curso['precio'] && EMS_Ajustes::modoDemo()) : ?>
+                    <p class="ems-nota">Demostración: el pago se simula y no se cobra nada. Usa datos ficticios.</p>
+                <?php elseif ($curso['precio']) : ?>
                     <p class="ems-nota">Pago con PSE, tarjeta, Nequi, Bancolombia o efectivo a través de Wompi. Tu matrícula se activa automáticamente al aprobarse el pago.</p>
                 <?php endif; ?>
             </form>
@@ -154,8 +166,76 @@ final class EMS_Formulario
             'rechazado'                 => ['error', 'El pago no fue aprobado. Puedes intentarlo de nuevo con otro medio de pago.'],
             default                     => ['info', 'Estamos esperando la confirmación de tu pago. Si pagaste por PSE o en efectivo, puede tardar algunos minutos.'],
         };
-        return sprintf('<div class="ems-alerta ems-alerta-%s" role="status">%s <small>Referencia: %s</small></div>',
+        if ($m['estado'] === 'matriculado' && EMS_Ajustes::modoDemo()) {
+            $txt = '¡Listo! Tu matrícula está activa.';
+        }
+        $html = sprintf('<div class="ems-alerta ems-alerta-%s" role="status">%s <small>Referencia: %s</small></div>',
             esc_attr($clase), esc_html($txt), esc_html($m['referencia']));
+
+        // Modo demostración: credenciales del aula en pantalla (no hay correo). Se muestran una sola vez.
+        if ($m['estado'] === 'matriculado' && EMS_Ajustes::modoDemo()) {
+            $clave = get_transient('ems_clave_' . $m['referencia']);
+            delete_transient('ems_clave_' . $m['referencia']);
+            $aula = trailingslashit((string) EMS_Ajustes::get('moodle_url')) . 'login/index.php';
+            $html .= '<div class="ems-credenciales">'
+                . '<h3>Tu acceso al aula virtual</h3>'
+                . '<p><span>Usuario</span><code>' . esc_html(strtolower($m['email'])) . '</code></p>'
+                . ($clave
+                    ? '<p><span>Contraseña</span><code>' . esc_html($clave) . '</code></p><p class="ems-nota">Cópiala ahora: por seguridad no se volverá a mostrar.</p>'
+                    : '<p class="ems-nota">Este correo ya tenía cuenta en el aula: usa la contraseña de siempre.</p>')
+                . '<a class="ems-btn" href="' . esc_url($aula) . '" target="_blank" rel="noopener">Entrar al aula virtual</a>'
+                . '<p class="ems-nota">El aula puede tardar hasta un minuto en abrir si estaba inactiva.</p>'
+                . '</div>';
+        }
+        return $html;
+    }
+
+    /** Pantalla de pago simulado (sólo modo demostración). */
+    private static function pagoDemo(array $m, array $curso): string
+    {
+        ob_start(); ?>
+        <section class="ems-form-wrap" id="matricula" aria-labelledby="ems-pago-titulo">
+            <h2 id="ems-pago-titulo">Pago de demostración</h2>
+            <p class="ems-resumen"><?php echo esc_html($curso['titulo']); ?> · <strong><?php echo esc_html(EMS_Cursos::cop((int) $m['valor_cop'])); ?></strong></p>
+            <div class="ems-alerta ems-alerta-info" role="note">
+                En el sitio real aquí se abre la pasarela Wompi (PSE, tarjeta, Nequi…). En esta demostración
+                elige el resultado del pago: no se cobra nada.
+            </div>
+            <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="ems-pago-demo">
+                <input type="hidden" name="action" value="ems_pago_demo">
+                <input type="hidden" name="ref" value="<?php echo esc_attr($m['referencia']); ?>">
+                <input type="hidden" name="volver" value="<?php echo esc_url(get_permalink()); ?>">
+                <?php wp_nonce_field('ems_pago_demo_' . $m['referencia'], 'ems_nonce'); ?>
+                <button type="submit" name="resultado" value="aprobado" class="ems-btn ems-btn-lg">Aprobar pago (simulado)</button>
+                <button type="submit" name="resultado" value="rechazado" class="ems-btn ems-btn-sec">Rechazar pago</button>
+            </form>
+        </section>
+        <?php
+        return (string) ob_get_clean();
+    }
+
+    /** Resultado del pago simulado: aprueba (matricula en Moodle) o rechaza. Sólo en modo demostración. */
+    public static function procesarPagoDemo(): void
+    {
+        $ref = sanitize_text_field(wp_unslash($_POST['ref'] ?? ''));
+        $volver = esc_url_raw(wp_unslash($_POST['volver'] ?? home_url('/')));
+        if (!wp_validate_redirect($volver, false)) {
+            $volver = home_url('/');
+        }
+        if (!EMS_Ajustes::modoDemo() || !isset($_POST['ems_nonce'])
+            || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['ems_nonce'])), 'ems_pago_demo_' . $ref)) {
+            wp_die('Operación no permitida.', 'Prohibido', ['response' => 403, 'back_link' => true]);
+        }
+        $m = EMS_Matriculas::porReferencia($ref);
+        if ($m) {
+            if (($_POST['resultado'] ?? '') === 'aprobado') {
+                EMS_Matriculas::confirmarPago($m, 'DEMO-' . strtoupper(wp_generate_password(8, false)));
+            } else {
+                EMS_Matriculas::transicion((int) $m['id'], ['pendiente_pago'], 'rechazado', ['pago_id' => 'DEMO-RECHAZADO']);
+            }
+        }
+        wp_safe_redirect(add_query_arg('ems_ref', rawurlencode($ref), $volver) . '#matricula');
+        exit;
     }
 
     public static function procesar(): void
@@ -194,7 +274,7 @@ final class EMS_Formulario
         $curso = EMS_Cursos::datos(absint($_POST['curso'] ?? 0));
 
         $err = [];
-        if (!$curso || !$curso['moodle_id'])                    { $err[] = 'El curso no está disponible.'; }
+        if (!EMS_Cursos::enlazado($curso))                    { $err[] = 'El curso no está disponible.'; }
         if ($d['nombres'] === '' || $d['apellidos'] === '')     { $err[] = 'Ingresa nombres y apellidos.'; }
         if (!isset(self::TIPOS_DOC[$d['tipo_doc']]))            { $err[] = 'Tipo de documento no válido.'; }
         if (!preg_match('/^[A-Za-z0-9]{4,20}$/', $d['num_doc'])) { $err[] = 'Número de documento no válido.'; }
@@ -249,6 +329,10 @@ final class EMS_Formulario
         if ($curso['precio'] <= 0) {
             EMS_Matriculas::confirmarPago($m, 'GRATUITO');
             wp_safe_redirect($retorno);
+            exit;
+        }
+        if (EMS_Ajustes::modoDemo()) {
+            wp_safe_redirect(add_query_arg('ems_pago_demo', rawurlencode($m['referencia']), $volver) . '#matricula');
             exit;
         }
         // Redirección a Wompi (dominio externo permitido explícitamente)

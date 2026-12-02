@@ -148,25 +148,32 @@ final class EMS_Matriculas
         $m = self::porId($id);
         try {
             $moodle  = new EMS_Moodle_Client();
+            $cursoMoodle = (int) $m['moodle_course_id'] ?: EMS_Cursos::resolverMoodleId((int) $m['curso_post_id']);
             $idnum   = $m['tipo_doc'] . $m['num_doc'];
             $usuario = $moodle->buscarUsuarioPorDocumento($idnum) ?? $moodle->buscarUsuarioPorEmail($m['email']);
+            // Modo demostración: no hay correo, así que la contraseña se genera aquí y se muestra una vez en pantalla.
+            $claveDemo = (!$usuario && EMS_Ajustes::modoDemo()) ? self::claveDemo() : null;
             $userId  = $usuario ? (int) $usuario['id'] : $moodle->crearUsuario([
                 'nombres'   => $m['nombres'],
                 'apellidos' => $m['apellidos'],
                 'email'     => $m['email'],
                 'idnumber'  => $idnum,
                 'ciudad'    => $m['ciudad'],
+                'password'  => $claveDemo,
             ]);
+            if ($claveDemo) {
+                set_transient('ems_clave_' . $m['referencia'], $claveDemo, 2 * HOUR_IN_SECONDS);
+            }
 
             $diasAcceso = (int) get_post_meta((int) $m['curso_post_id'], '_ems_dias_acceso', true);
             $moodle->matricular(
                 $userId,
-                (int) $m['moodle_course_id'],
+                $cursoMoodle,
                 (int) EMS_Ajustes::get('moodle_rol_id'),
                 $diasAcceso > 0 ? time() + $diasAcceso * DAY_IN_SECONDS : null
             );
 
-            self::transicion($id, ['procesando'], 'matriculado', ['moodle_user_id' => $userId, 'ultimo_error' => '']);
+            self::transicion($id, ['procesando'], 'matriculado', ['moodle_user_id' => $userId, 'moodle_course_id' => $cursoMoodle, 'ultimo_error' => '']);
             do_action('ems_matricula_completada', $m, $userId);
             self::notificar($m);
         } catch (Throwable $e) {
@@ -184,6 +191,13 @@ final class EMS_Matriculas
                     "La matrícula {$m['referencia']} falló {$intentos} veces.\nÚltimo error: {$e->getMessage()}\n\nReintente desde WP Admin → Matrículas.");
             }
         }
+    }
+
+    /** Contraseña que cumple la política por defecto de Moodle (mayúscula, minúscula, número y símbolo). */
+    private static function claveDemo(): string
+    {
+        $azar = static fn(string $s, int $n) => implode('', array_map(static fn() => $s[random_int(0, strlen($s) - 1)], range(1, $n)));
+        return $azar('ABCDEFGHJKLMNPQRSTUVWXYZ', 2) . $azar('abcdefghijkmnpqrstuvwxyz', 5) . $azar('23456789', 3) . $azar('#*-_!', 1);
     }
 
     private static function notificar(array $m): void
