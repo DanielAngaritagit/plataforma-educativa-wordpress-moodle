@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plataforma educativa WordPress + Moodle · Demo de portafolio</title>
+  <meta name="description" content="Integración WordPress + Moodle para educación informal en Colombia: matrícula con pago, sincronización automática y constancias con QR.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --azul: #0b5c8c; --azul-900: #0a2a40; --naranja: #f08a2c; --tinta: #10212f; --gris: #556273; --borde: #dbe2ea; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, system-ui, sans-serif; color: var(--tinta); background: #f5f8fb; line-height: 1.6; }
+    a { color: var(--azul); }
+    :focus-visible { outline: 3px solid var(--naranja); outline-offset: 3px; }
+    .wrap { width: min(64rem, 100% - 2.5rem); margin-inline: auto; }
+    header { background: linear-gradient(160deg, var(--azul-900), var(--azul)); color: #fff; padding: clamp(2.5rem, 7vw, 4.5rem) 0; }
+    header p.kicker { display: inline-block; margin: 0 0 1rem; padding: .25rem .8rem; border-radius: 999px; background: rgba(255,255,255,.14); font-size: .85rem; font-weight: 600; }
+    h1 { font-size: clamp(1.8rem, 1.2rem + 2.6vw, 2.8rem); line-height: 1.15; margin: 0 0 .75rem; letter-spacing: -.02em; }
+    header p.lead { color: #d7e6f1; max-width: 44rem; margin: 0; font-size: 1.08rem; }
+    main { padding: 2.5rem 0 3rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1.25rem; }
+    .card { background: #fff; border: 1px solid var(--borde); border-radius: 1rem; padding: 1.5rem; display: flex; flex-direction: column; gap: .5rem;
+            text-decoration: none; color: inherit; transition: transform .2s, box-shadow .2s; }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(10, 42, 64, .1); }
+    .card h2 { font-size: 1.12rem; margin: 0; }
+    .card p { margin: 0; color: var(--gris); font-size: .95rem; }
+    .card .ir { margin-top: auto; padding-top: .5rem; font-weight: 700; color: var(--azul); }
+    .icono { width: 2.6rem; height: 2.6rem; border-radius: .75rem; display: grid; place-items: center; font-size: 1.3rem; background: #eaf3f9; }
+    h2.sec { font-size: 1.35rem; margin: 2.5rem 0 1rem; }
+    ul.lista { margin: 0; padding-left: 1.2rem; display: grid; gap: .35rem; }
+    .aviso { margin-top: 2.5rem; padding: 1rem 1.2rem; border-radius: .75rem; background: #fff4e8; border: 1px solid #f6cfa4; color: #6b3a07; font-size: .92rem; }
+    footer { border-top: 1px solid var(--borde); padding: 1.5rem 0; color: var(--gris); font-size: .88rem; }
+    @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <p class="kicker">Demo de portafolio</p>
+    <h1>Plataforma educativa WordPress + Moodle</h1>
+    <p class="lead">Sitio de captación en WordPress con matrícula y pago en línea que inscribe automáticamente al estudiante en Moodle,
+      y constancias en PDF con código QR verificable al terminar el curso. Pensado para educación informal en Colombia.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="grid">
+    <a class="card" href="landing/">
+      <span class="icono" aria-hidden="true">🖥️</span>
+      <h2>Landing page</h2>
+      <p>Catálogo de cursos, malla curricular, docentes, testimonios y formulario de matrícula con autorización de datos y acudiente para menores.</p>
+      <span class="ir">Ver la landing →</span>
+    </a>
+    <a class="card" href="moodle/vista-previa/certificado.html">
+      <span class="icono" aria-hidden="true">📜</span>
+      <h2>Constancia con QR</h2>
+      <p>Diseño de la constancia de asistencia que Moodle genera al completar el 100 % del curso. El QR lleva a la página pública de verificación.</p>
+      <span class="ir">Ver la constancia →</span>
+    </a>
+    <a class="card" href="docs/arquitectura.md" id="enlaceArquitectura">
+      <span class="icono" aria-hidden="true">🧭</span>
+      <h2>Arquitectura</h2>
+      <p>Diagramas de flujo de datos y de secuencia, endpoints de WordPress y Moodle, y la tabla de cumplimiento normativo.</p>
+      <span class="ir">Ver la arquitectura →</span>
+    </a>
+  </div>
+
+  <h2 class="sec">Qué incluye el código</h2>
+  <ul class="lista">
+    <li><strong>Plugin de WordPress:</strong> matrícula con pago por Wompi (o WooCommerce), webhook verificado con firma y matrícula automática en Moodle con <code>core_user_create_users</code> y <code>enrol_manual_enrol_users</code>, con reintentos y sin duplicados.</li>
+    <li><strong>Plugin de Moodle:</strong> constancia en PDF con QR al completar el curso, página pública de verificación y exportación/borrado de datos personales.</li>
+    <li><strong>Curso plantilla:</strong> script que crea en Moodle un curso con videos, H5P, SCORM, tareas y evaluación final, con la finalización lista para emitir la constancia.</li>
+    <li><strong>Normativa colombiana:</strong> educación informal (Decreto 1075 de 2015), protección de datos de estudiantes y menores (Ley 1581 de 2012) y constancias verificables.</li>
+  </ul>
+
+  <p class="aviso"><strong>Sitio de demostración.</strong> La marca, los cursos, los docentes, las cifras y los testimonios son ficticios y se usan para mostrar la funcionalidad.
+    En esta demo estática el formulario no procesa pagos ni matrículas.</p>
+</main>
+
+<footer>
+  <div class="wrap">HTML/CSS/JS · PHP (WordPress y Moodle) · Moodle REST Web Services · Wompi</div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!--
+  Plantilla de la constancia (renderizada por TCPDF dentro de Moodle).
+  TCPDF soporta un subconjunto de HTML/CSS: use tablas y estilos en línea; evite flex, grid y position.
+  Marcadores: {{NOMBRE}} {{DOCUMENTO}} {{CURSO}} {{HORAS}} {{CALIFICACION}} {{FECHA}} {{FECHAFIN}}
+              {{CIUDAD}} {{ENTIDAD}} {{NIT}} {{FIRMANTE}} {{CARGO}} {{CODIGO}} {{URL}} {{COLOR}}
+  El marco, el logo, la firma y el código QR se dibujan desde classes/certificado.php.
+-->
+<p style="font-family:helvetica; font-size:10pt; color:#5a6675; letter-spacing:1px;">{{ENTIDAD}} · NIT {{NIT}}</p>
+
+<p style="font-family:times; font-size:30pt; color:{{COLOR}}; font-weight:bold; line-height:1.1;">CONSTANCIA DE ASISTENCIA</p>
+
+<p style="font-family:helvetica; font-size:11pt; color:#1d2733;">Hace constar que</p>
+
+<p style="font-family:times; font-size:26pt; color:#1d2733; font-style:italic; line-height:1.1;">{{NOMBRE}}</p>
+
+<p style="font-family:helvetica; font-size:11pt; color:#1d2733; line-height:1.5;">
+  {{DOCUMENTO}}, asistió y culminó satisfactoriamente el curso<br/>
+  <span style="font-size:15pt; font-weight:bold; color:{{COLOR}};">{{CURSO}}</span><br/>
+  con una intensidad de <b>{{HORAS}} horas</b>{{CALIFICACION}}, finalizado el {{FECHAFIN}}.
+</p>
+
+<p style="font-family:helvetica; font-size:10pt; color:#1d2733;">Expedida en {{CIUDAD}}, el {{FECHA}}.</p>
+
+<br/><br/><br/>
+<table cellpadding="0" cellspacing="0" border="0" width="100%">
+  <tr>
+    <td width="30%"></td>
+    <td width="40%" style="border-top:0.5px solid #1d2733; text-align:center; font-family:helvetica; font-size:10pt; color:#1d2733;">
+      <b>{{FIRMANTE}}</b><br/><span style="color:#5a6675;">{{CARGO}}</span>
+    </td>
+    <td width="30%"></td>
+  </tr>
+</table>
+
+<br/>
+<p style="font-family:helvetica; font-size:7pt; color:#5a6675; line-height:1.3; text-align:left;">
+  Programa de educación informal (Ley 115 de 1994, art. 43; Decreto 1075 de 2015, art. 2.6.6.8).
+  Esta constancia no conduce a título ni equivale a certificado de aptitud ocupacional.<br/>
+  Código de verificación: <b>{{CODIGO}}</b> — escanee el código QR o consulte {{URL}}
+</p>

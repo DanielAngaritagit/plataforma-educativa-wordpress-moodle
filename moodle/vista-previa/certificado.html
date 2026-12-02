@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vista previa — Constancia de asistencia</title>
+<!--
+  Vista previa HTML/CSS de la constancia (mismo diseño que plantilla/certificado.html del plugin local_educert).
+  Úsela para aprobar el diseño con la institución o imprimir a PDF (A4 horizontal) desde el navegador.
+  Parámetros de prueba por URL: ?nombre=...&curso=...&horas=48&codigo=7KQ4-M9TX-H2PB
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primario: #0b5c8c;   /* azul petróleo institucional */
+    --acento:   #e07a1f;   /* naranja complementario */
+    --texto:    #1d2733;
+    --suave:    #5a6675;
+    --papel:    #f6f8fb;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #d9dee5; font-family: Inter, system-ui, sans-serif; color: var(--texto);
+         display: grid; place-items: center; min-height: 100vh; padding: 2vw; }
+  .hoja {
+    width: min(96vw, 297mm); aspect-ratio: 297 / 210; container-type: inline-size;
+    background: var(--papel); position: relative; box-shadow: 0 12px 40px rgba(0,0,0,.18);
+  }
+  .marco { position: absolute; inset: 2.7cqw; border: .55cqw solid var(--primario); border-top-width: 2cqw; }
+  .marco::after { content: ""; position: absolute; inset: .7cqw; border: .1cqw solid var(--acento); }
+  .contenido { position: absolute; inset: 6cqw 16cqw 9.5cqw; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .entidad { font-size: 1.15cqw; letter-spacing: .12em; color: var(--suave); text-transform: uppercase; margin: 0 0 1.6cqw; }
+  .logo { height: 5cqw; margin-bottom: 1cqw; }
+  h1 { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; color: var(--primario);
+       font-size: 4.2cqw; letter-spacing: .06em; margin: 0 0 1.4cqw; }
+  .hace { font-size: 1.4cqw; margin: 0; }
+  .nombre { font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-size: 4cqw; margin: .6cqw 0 .4cqw;
+            padding: 0 4cqw .4cqw; border-bottom: .12cqw solid var(--acento); }
+  .cuerpo { font-size: 1.45cqw; line-height: 1.6; max-width: 70cqw; margin: 1.2cqw 0 0; }
+  .curso { display: block; font-weight: 700; font-size: 2.1cqw; color: var(--primario); margin: .4cqw 0; }
+  .expedida { font-size: 1.25cqw; margin: 1.2cqw 0 0; }
+  .firma { margin-top: auto; width: 28cqw; border-top: .1cqw solid var(--texto); padding-top: .6cqw; font-size: 1.2cqw; }
+  .firma small { display: block; color: var(--suave); }
+  .legal { position: absolute; left: 7cqw; bottom: 3.6cqw; width: 58cqw; font-size: .85cqw; color: var(--suave); text-align: left; line-height: 1.4; }
+  .qr { position: absolute; right: 5.5cqw; bottom: 4.2cqw; width: 11cqw; text-align: center; font-size: .75cqw; color: var(--suave); }
+  .qr svg { width: 100%; height: auto; display: block; background: #fff; padding: .5cqw; border-radius: .4cqw; }
+  .qr code { font-size: .95cqw; color: var(--texto); font-weight: 700; letter-spacing: .05em; }
+  .acciones { position: fixed; top: 1rem; right: 1rem; display: flex; gap: .5rem; }
+  .acciones button { font: 600 .9rem Inter, sans-serif; padding: .6rem 1rem; border-radius: .5rem; border: 0; cursor: pointer;
+                     background: var(--primario); color: #fff; }
+  .acciones button:hover { filter: brightness(1.12); }
+  .acciones button:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+  /* Marca de agua: documento de muestra para portafolio */
+  .hoja::after { content: "MUESTRA"; position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none;
+                 font: 700 14cqw/1 Inter, sans-serif; letter-spacing: .1em; color: rgba(11, 92, 140, .07); transform: rotate(-18deg); }
+  @page { size: A4 landscape; margin: 0; }
+  @media print {
+    body { background: none; padding: 0; display: block; }
+    .hoja { width: 297mm; box-shadow: none; }
+    .acciones { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="acciones"><button type="button" onclick="print()">Imprimir / Guardar PDF</button></div>
+
+<main class="hoja" aria-label="Constancia de asistencia">
+  <div class="marco" aria-hidden="true"></div>
+  <div class="contenido">
+    <p class="entidad"><span data-campo="entidad">Instituto Ejemplo de Formación S.A.S.</span> · NIT <span data-campo="nit">900.123.456-7</span></p>
+    <h1>CONSTANCIA DE ASISTENCIA</h1>
+    <p class="hace">Hace constar que</p>
+    <p class="nombre" data-campo="nombre">Valentina Rodríguez Gómez</p>
+    <p class="cuerpo">
+      identificado(a) con <span data-campo="documento">CC 1020304050</span>, asistió y culminó satisfactoriamente el curso
+      <span class="curso" data-campo="curso">Analítica de Datos con Power BI y SQL</span>
+      con una intensidad de <strong><span data-campo="horas">48</span> horas</strong>, finalizado el <span data-campo="fechafin">28 de noviembre de 2026</span>.
+    </p>
+    <p class="expedida">Expedida en <span data-campo="ciudad">Medellín</span>, el <span data-campo="fecha">30 de noviembre de 2026</span>.</p>
+    <div class="firma"><strong data-campo="firmante">María Fernanda Ospina</strong><small data-campo="cargo">Directora Académica</small></div>
+  </div>
+  <p class="legal">
+    Programa de educación informal (Ley 115 de 1994, art. 43; Decreto 1075 de 2015, art. 2.6.6.8).
+    Esta constancia no conduce a título ni equivale a certificado de aptitud ocupacional.
+    Verifique su autenticidad escaneando el código QR o en <span data-campo="urlbase">aula.ejemplo.edu.co/local/educert/verificar.php</span>
+  </p>
+  <div class="qr">
+    <div id="qr" role="img" aria-label="Código QR de verificación"></div>
+    Código<br><code data-campo="codigo">7KQ4-M9TX-H2PB</code>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script>
+  // Rellena campos desde la URL (vista previa) y genera el QR con la URL de verificación.
+  const p = new URLSearchParams(location.search);
+  document.querySelectorAll('[data-campo]').forEach(el => { const v = p.get(el.dataset.campo); if (v) el.textContent = v; });
+  const codigo = document.querySelector('[data-campo="codigo"]').textContent.trim();
+  const base = p.get('verificar') || 'https://aula.ejemplo.edu.co/local/educert/verificar.php';
+  const qr = qrcode(0, 'M');
+  qr.addData(`${base}?codigo=${encodeURIComponent(codigo)}`);
+  qr.make();
+  document.getElementById('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+</script>
+</body>
+</html>

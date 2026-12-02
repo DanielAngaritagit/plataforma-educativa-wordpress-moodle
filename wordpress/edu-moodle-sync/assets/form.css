@@ -1,0 +1,60 @@
+/* Formulario de matrícula y catálogo — hereda la tipografía del tema; colores accesibles (WCAG AA). */
+.ems-form-wrap, .ems-catalogo {
+  --ems-primario: #0b5c8c;      /* azul petróleo — 7.0:1 sobre blanco */
+  --ems-acento: #e07a1f;        /* naranja complementario (decorativo / CTA con texto oscuro) */
+  --ems-texto: #1d2733;
+  --ems-suave: #5a6675;
+  --ems-borde: #d5dbe3;
+  --ems-fondo: #f6f8fb;
+  --ems-error: #b3261e;
+  --ems-exito: #146c2e;
+  color: var(--ems-texto);
+}
+.ems-form-wrap { max-width: 52rem; margin-inline: auto; padding: clamp(1rem, 3vw, 2rem); background: #fff; border: 1px solid var(--ems-borde); border-radius: 1rem; }
+.ems-resumen { color: var(--ems-suave); margin-top: -.25rem; }
+.ems-form fieldset { border: 0; padding: 0; margin: 0 0 1.5rem; }
+.ems-form legend { font-weight: 700; font-size: 1.05rem; margin-bottom: .75rem; color: var(--ems-primario); }
+.ems-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .25rem 1rem; }
+.ems-grid p { margin: 0 0 .75rem; display: flex; flex-direction: column; gap: .3rem; }
+.ems-col-2 { grid-column: 1 / -1; }
+.ems-form label { font-weight: 600; font-size: .92rem; }
+.ems-form input:not([type=checkbox]), .ems-form select {
+  width: 100%; min-height: 2.75rem; padding: .55rem .75rem; font: inherit;
+  border: 1px solid var(--ems-borde); border-radius: .5rem; background: #fff; color: inherit;
+}
+.ems-form input:focus-visible, .ems-form select:focus-visible, .ems-btn:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--ems-primario) 45%, transparent); outline-offset: 2px; border-color: var(--ems-primario);
+}
+.ems-form [aria-invalid="true"] { border-color: var(--ems-error); background: #fdf3f2; }
+.ems-form small { color: var(--ems-suave); font-weight: 400; }
+.ems-check { display: flex; gap: .65rem; align-items: flex-start; font-weight: 400 !important; margin-bottom: .8rem; line-height: 1.45; }
+.ems-check input { width: 1.2rem; height: 1.2rem; margin-top: .15rem; flex: none; accent-color: var(--ems-primario); }
+.ems-acudiente { background: var(--ems-fondo); border-radius: .75rem; padding: 1rem !important; border-left: 4px solid var(--ems-acento) !important; }
+.ems-hp { position: absolute; left: -9999px; }
+.ems-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  background: var(--ems-primario); color: #fff; border: 0; border-radius: .6rem;
+  padding: .7rem 1.25rem; font-weight: 700; text-decoration: none; cursor: pointer; transition: filter .15s, transform .15s;
+}
+.ems-btn:hover { filter: brightness(1.1); color: #fff; }
+.ems-btn:active { transform: translateY(1px); }
+.ems-btn:disabled { opacity: .7; cursor: progress; }
+.ems-btn-lg { width: 100%; min-height: 3.25rem; font-size: 1.05rem; }
+.ems-nota { font-size: .85rem; color: var(--ems-suave); text-align: center; }
+.ems-alerta { padding: .85rem 1rem; border-radius: .6rem; margin-bottom: 1rem; border: 1px solid; }
+.ems-alerta ul { margin: .4rem 0 0 1.1rem; }
+.ems-alerta-error { background: #fdf3f2; border-color: #f1c4c0; color: var(--ems-error); }
+.ems-alerta-exito { background: #eef8f0; border-color: #b9e0c3; color: var(--ems-exito); }
+.ems-alerta-info  { background: #eef5fb; border-color: #bcd6ea; color: var(--ems-primario); }
+
+/* Catálogo */
+.ems-catalogo { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: 1.25rem; }
+.ems-card { background: #fff; border: 1px solid var(--ems-borde); border-radius: 1rem; overflow: hidden; display: flex; flex-direction: column; transition: box-shadow .2s, transform .2s; }
+.ems-card:hover { box-shadow: 0 10px 28px rgba(11, 92, 140, .12); transform: translateY(-3px); }
+.ems-card-img { width: 100%; aspect-ratio: 16/9; object-fit: cover; height: auto; }
+.ems-card-body { padding: 1rem 1.1rem 1.2rem; display: flex; flex-direction: column; gap: .5rem; flex: 1; }
+.ems-card-body h3 { margin: 0; font-size: 1.1rem; }
+.ems-card-body h3 a { color: inherit; text-decoration: none; }
+.ems-meta { list-style: none; padding: 0; margin: auto 0 .5rem; display: flex; flex-wrap: wrap; gap: .4rem; }
+.ems-meta li { background: var(--ems-fondo); border-radius: 999px; padding: .2rem .7rem; font-size: .82rem; }
+@media (prefers-reduced-motion: reduce) { .ems-card, .ems-btn { transition: none; } }
