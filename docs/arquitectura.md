@@ -64,7 +64,7 @@ sequenceDiagram
     WP->>M: enrol_manual_enrol_users (roleid=5, timeend opcional)
     WP->>WP: estado = matriculado
     WP-->>E: Correo "Tu matrícula está lista" (+ copia al acudiente)
-    Note over WP,M: Si Moodle falla: estado=error y WP-Cron reintenta a los 2, 4, 8, 16 y 32 min;<br/>al 6.º fallo se avisa al administrador (botón "Reintentar").
+    Note over WP,M: Si Moodle falla: estado=error y WP-Cron reintenta a los 2, 4, 8, 16 y 32 min.<br/>Al 6.º fallo se avisa al administrador (botón "Reintentar").
 ```
 
 ## 3. Endpoints
