@@ -128,6 +128,46 @@ if ($secreto === null) {
     }
 }
 
+// ---------------------------------------------------------------- Apariencia de la portada
+// Color institucional del sitio WordPress y bienvenida con los pasos y el enlace a la matrícula.
+$sitio = rtrim($env('EDU_SITIO_URL') ?? 'https://sitio-wordpress.onrender.com', '/');
+set_config('brandcolor', '#0b5c8c', 'theme_boost');
+set_config('scss', <<<'SCSS'
+.edu-hero { background: linear-gradient(160deg, #0a2a40, #0b5c8c); color: #fff; border-radius: 1rem; padding: 2rem; margin-bottom: 1.5rem; }
+.edu-hero h2 { color: #fff; font-weight: 700; margin-bottom: .5rem; }
+.edu-hero p { color: #d7e6f1; max-width: 46rem; }
+.edu-hero .btn-edu { background: #f08a2c; color: #10212f; font-weight: 700; border-radius: .6rem; padding: .6rem 1.2rem; display: inline-block; text-decoration: none; }
+.edu-hero .btn-edu:hover { background: #f59a45; color: #10212f; }
+.edu-pasos { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; margin: 0 0 1.5rem; padding: 0; list-style: none; }
+.edu-pasos li { background: #fff; border: 1px solid #dbe2ea; border-radius: .85rem; padding: 1rem 1.1rem; }
+.edu-pasos b { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: .5rem; background: #0b5c8c; color: #fff; margin-bottom: .5rem; }
+.edu-aviso { background: #fff4e8; border: 1px solid #f6cfa4; color: #6b3a07; border-radius: .6rem; padding: .6rem .9rem; font-size: .9rem; }
+SCSS, 'theme_boost');
+
+$bienvenida = <<<HTML
+<div class="edu-hero">
+  <h2>Bienvenido(a) al aula virtual</h2>
+  <p>Aquí tomas tus cursos: lecciones en video, talleres, evaluaciones y, al aprobar, tu constancia en PDF con código QR verificable.</p>
+  <a class="btn-edu" href="{$sitio}">Ver cursos y matricularme</a>
+</div>
+<ol class="edu-pasos">
+  <li><b>1</b><br><strong>Matricúlate</strong><br>En el sitio de la academia. Tu usuario del aula se crea solo.</li>
+  <li><b>2</b><br><strong>Aprende</strong><br>Completa los módulos a tu ritmo, en computador o celular.</li>
+  <li><b>3</b><br><strong>Evalúate</strong><br>Entrega los talleres y aprueba la evaluación final (7/10).</li>
+  <li><b>4</b><br><strong>Descarga tu constancia</strong><br>En tu perfil, en «Mis constancias», con QR para verificarla.</li>
+</ol>
+<p class="edu-aviso"><strong>Sitio de demostración:</strong> la institución y los cursos son ficticios y se usan para mostrar la funcionalidad.</p>
+HTML;
+if ($DB->get_field('course', 'summary', ['id' => SITEID]) !== $bienvenida) {
+    $DB->update_record('course', (object) ['id' => SITEID, 'summary' => $bienvenida, 'summaryformat' => FORMAT_HTML]);
+    rebuild_course_cache(SITEID, true);
+    theme_reset_all_caches();
+}
+set_config('frontpage', '6');            // visitantes: lista de cursos
+set_config('frontpageloggedin', '5');    // con sesión: mis cursos
+set_config('auth_instructions', "Tu usuario se crea automáticamente al matricularte en {$sitio}. "
+    . 'Si olvidaste tu contraseña, usa «¿Olvidó su nombre de usuario o contraseña?».');
+
 // ---------------------------------------------------------------- Curso plantilla
 if (!$DB->record_exists('course', ['shortname' => 'ANALITICA-01'])) {
     cli_writeln('[configurar] Creando el curso plantilla ANALITICA-01…');
