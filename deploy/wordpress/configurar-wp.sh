@@ -13,11 +13,21 @@ done
 # 2) Esperar la base de datos (TiDB puede tardar unos segundos en "despertar")
 for i in $(seq 1 60); do
     php -r '
-        [$h, $p] = array_pad(explode(":", (string) getenv("WORDPRESS_DB_HOST")), 2, "3306");
+        mysqli_report(MYSQLI_REPORT_OFF);
+        [$h, $p] = array_pad(explode(":", trim((string) getenv("WORDPRESS_DB_HOST"))), 2, "3306");
+        if ($h === "" || ctype_digit($h)) {
+            fwrite(STDERR, "[wordpress] WORDPRESS_DB_HOST no es válido (\"" . getenv("WORDPRESS_DB_HOST") . "\"). Debe ser host:puerto, p. ej. gateway01.us-east-1.prod.aws.tidbcloud.com:4000\n");
+            exit(1);
+        }
         $m = mysqli_init();
+        $m->options(MYSQLI_OPT_CONNECT_TIMEOUT, 10);
         $flags = getenv("WORDPRESS_DB_SSL") === "0" ? 0 : MYSQLI_CLIENT_SSL;
-        exit(@mysqli_real_connect($m, $h, getenv("WORDPRESS_DB_USER"), getenv("WORDPRESS_DB_PASSWORD"),
-            getenv("WORDPRESS_DB_NAME"), (int) $p, null, $flags) ? 0 : 1);
+        if (@$m->real_connect($h, getenv("WORDPRESS_DB_USER"), getenv("WORDPRESS_DB_PASSWORD"),
+                getenv("WORDPRESS_DB_NAME"), (int) $p, null, $flags)) {
+            exit(0);
+        }
+        fwrite(STDERR, "[wordpress] Sin conexión a $h:$p → " . mysqli_connect_error() . "\n");
+        exit(1);
     ' && break
     echo "[wordpress] Esperando la base de datos ($i)…"
     sleep 5
