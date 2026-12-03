@@ -25,4 +25,9 @@ RUN sed -i 's/\r$//' /usr/local/bin/entrypoint-wp.sh /usr/local/bin/configurar-w
 # Lo lee el wp-config.php que genera la imagen oficial: HTTPS tras el proxy de Render, URL y TLS hacia la base.
 ENV WORDPRESS_CONFIG_EXTRA="require '/usr/src/wp-config-extra.php';"
 
+# TiDB se anuncia como MySQL 8 y WordPress intenta crear las tablas con utf8mb4_unicode_520_ci,
+# intercalación que TiDB no soporta (todos los CREATE TABLE fallan). Se fija una compatible.
+ENV WORDPRESS_DB_CHARSET=utf8mb4 \
+    WORDPRESS_DB_COLLATE=utf8mb4_general_ci
+
 ENTRYPOINT ["entrypoint-wp.sh"]
